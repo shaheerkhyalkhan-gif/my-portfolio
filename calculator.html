@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:sans-serif;background:#f0f0f0;display:flex;justify-content:center;padding-top:30px}
+.calc{background:#222;padding:15px;border-radius:15px;width:280px}
+#screen{width:100%;box-sizing:border-box;height:60px;font-size:28px;text-align:right;margin-bottom:10px;border:none;border-radius:8px;padding:10px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{height:55px;font-size:20px;border:none;border-radius:8px;background:#444;color:white}
+.op{background:#ff9800}
+.wide{grid-column:span 3}
+  #history{color:#aaa;text-align:right;min-height:20px;font-size:14px;margin-bottom:5px}
+</style>
+</head>
+<body>
+<div class="calc">
+  <div id="history"></div>
+  <input id="screen" readonly>
+  <div class="keys">
+    <button onclick="clearScreen()">C</button>
+    <button onclick="del()">⌫</button>
+    <button class="op" onclick="press('/')">÷</button>
+    <button class="op" onclick="press('*')">×</button>
+
+    <button onclick="press('7')">7</button>
+    <button onclick="press('8')">8</button>
+    <button onclick="press('9')">9</button>
+    <button class="op" onclick="press('-')">−</button>
+
+    <button onclick="press('4')">4</button>
+    <button onclick="press('5')">5</button>
+    <button onclick="press('6')">6</button>
+    <button class="op" onclick="press('+')">+</button>
+
+    <button onclick="press('1')">1</button>
+    <button onclick="press('2')">2</button>
+    <button onclick="press('3')">3</button>
+    <button class="op" onclick="calculate()">=</button>
+
+    <button class="wide" onclick="press('0')">0</button>
+    <button onclick="press('.')">.</button>
+  </div>
+</div>
+
+<script>
+const display = document.getElementById('screen');
+const historyBox = document.getElementById('history');
+let justCalculated = false;
+
+function press(v){
+  if (display.value === 'Error') display.value = '';
+  const isOperator = ['+','-','*','/'].includes(v);
+  if (justCalculated && !isOperator) display.value = '';
+  justCalculated = false;
+  display.value += v;
+}
+
+function clearScreen(){
+  display.value = '';
+  historyBox.textContent = '';
+  justCalculated = false;
+}
+
+function del(){
+  if (display.value === 'Error') { display.value = ''; return; }
+  display.value = display.value.slice(0, -1);
+}
+
+function calculate(){
+  let expression = display.value;
+  if (!expression || expression === 'Error') return;
+  expression = expression.replace(/(?<![\d.])0+(?=\d)/g, '');
+  try {
+    let result = eval(expression);
+    if (isFinite(result)) {
+      result = parseFloat(result.toFixed(10));
+      historyBox.textContent = expression + ' = ' + result;
+      display.value = result;
+      justCalculated = true;
+    } else {
+      display.value = 'Error';
+    }
+  } catch {
+    display.value = 'Error';
+  }
+}
+</script>
+</body>
+</html>
